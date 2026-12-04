@@ -2,8 +2,7 @@
 
 WavelogDesk is a Windows desktop application for amateur radio operators.
 
-Keywords: Wavelog, Ham Radio, Amateur Radio, QSO Logging,
-Ham Radio Logger, Amateur Radio Software, Windows, WPF.
+Keywords: Wavelog, Wavelog Desktop Client, Wavelog Windows Client, Ham Radio Logger, Amateur Radio Logging Software, QSO Logger, ADIF Logger, DXCC Tracker, Contest Logger, Ham Radio Software, LoTW, eQSL, Hamlib, Rig Control, Windows Logger, Offline Ham Radio Logbook.
 
 Настольный клиент для журнала [Wavelog](https://github.com/wavelog/wavelog) под Windows (WPF, .NET 8).
 Основа работает через API Wavelog v1; для изменения и удаления связей нужен ещё токен API v2.
