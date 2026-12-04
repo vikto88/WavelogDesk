@@ -1,0 +1,392 @@
+<Window x:Class="WavelogDesk.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Настройки" Width="920" Height="760" MinHeight="580" MinWidth="820"
+        WindowStartupLocation="CenterOwner" ResizeMode="CanResize"
+        Background="{DynamicResource Bg}" Foreground="{DynamicResource Ink}"
+        Icon="app.ico" FontFamily="Segoe UI">
+    <Window.Resources>
+        <Style x:Key="Field" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+            <Setter Property="FontSize" Value="{DynamicResource FontSmall}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Style="{StaticResource Card}" Padding="16,6,16,12">
+            <TabControl x:Name="Tabs">
+
+                <!-- Режим и станция -->
+                <TabItem Header="Станция">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,0,8,0">
+                            <TextBlock Style="{StaticResource Cap}" Text="РЕЖИМ РАБОТЫ"/>
+                            <ComboBox x:Name="CmbWorkMode" DisplayMemberPath="Key" SelectedValuePath="Value" Height="38"
+                                      Margin="0,0,0,6" SelectionChanged="CmbWorkMode_SelectionChanged"/>
+                            <TextBlock x:Name="LblModeHint" Style="{StaticResource Hint}" Margin="0,0,0,14"/>
+
+                            <StackPanel x:Name="PnlSa1">
+                                <TextBlock Style="{StaticResource Cap}" Text="ПРОФИЛЬ СТАНЦИИ"/>
+                                <DockPanel Margin="0,0,0,6">
+                                    <Button x:Name="BtnStnDel" DockPanel.Dock="Right" Content="Удалить" Padding="12,6" Margin="8,0,0,0" Click="BtnStnDel_Click"/>
+                                    <Button x:Name="BtnStnNew" DockPanel.Dock="Right" Content="Новый" Padding="12,6" Margin="8,0,0,0" Click="BtnStnNew_Click"
+                                            ToolTip="Создать профиль (копия текущего): для выезда, другого позывного, портативной работы"/>
+                                    <ComboBox x:Name="CmbLocalStn" DisplayMemberPath="Display" SelectedValuePath="Id" Height="38"
+                                              SelectionChanged="CmbLocalStn_SelectionChanged"/>
+                                </DockPanel>
+                                <TextBlock Style="{StaticResource Cap}" Text="НАЗВАНИЕ ПРОФИЛЯ (НЕОБЯЗАТЕЛЬНО)"/>
+                                <TextBox x:Name="TxtStnTitle" Style="{StaticResource Field}"/>
+                                <TextBlock Style="{StaticResource Hint}"
+                                           Text="У каждого профиля свои позывной, локатор, имя, QTH, трансивер и антенна. Активный профиль можно быстро переключить в главном окне. Все связи хранятся в одном журнале, у каждой запоминается профиль, на котором она сделана."/>
+
+                                <TextBlock Style="{StaticResource Cap}" Text="МОЙ ПОЗЫВНОЙ"/>
+                                <TextBox x:Name="TxtMyCall" Style="{StaticResource Field}" Width="220" HorizontalAlignment="Left" CharacterCasing="Upper"/>
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal">
+                                <StackPanel Margin="0,0,16,0">
+                                    <TextBlock Style="{StaticResource Cap}" Text="МОЙ ЛОКАТОР"/>
+                                    <TextBox x:Name="TxtOwnGrid" Style="{StaticResource Field}" Width="160" HorizontalAlignment="Left" CharacterCasing="Upper"/>
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource Cap}" Text="МОЩНОСТЬ ПО УМОЛЧ., ВТ"/>
+                                    <TextBox x:Name="TxtPower" Style="{StaticResource Field}" Width="190"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="Локатор нужен для азимута, расстояния, карты и серой линии. В режиме с Wavelog, если поле пустое, берётся локатор профиля станции (его программа подгружает кнопкой «Проверить и загрузить станции»)."/>
+
+                            <StackPanel x:Name="PnlSa2">
+                                <TextBlock Style="{StaticResource Cap}" Text="МОЁ ИМЯ"/>
+                                <TextBox x:Name="TxtMyName" Style="{StaticResource Field}"/>
+
+                                <TextBlock Style="{StaticResource Cap}" Text="МОЙ QTH (ГОРОД)"/>
+                                <TextBox x:Name="TxtMyQth" Style="{StaticResource Field}"/>
+
+                                <StackPanel Orientation="Horizontal">
+                                    <StackPanel Margin="0,0,16,0">
+                                        <TextBlock Style="{StaticResource Cap}" Text="ТРАНСИВЕР"/>
+                                        <TextBox x:Name="TxtMyRig" Style="{StaticResource Field}" Width="300"/>
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource Cap}" Text="АНТЕННА"/>
+                                        <TextBox x:Name="TxtMyAnt" Style="{StaticResource Field}" Width="300"/>
+                                    </StackPanel>
+                                </StackPanel>
+                                <TextBlock Style="{StaticResource Hint}"
+                                           Text="Эти данные записываются в каждую связь (поля STATION_CALLSIGN, MY_GRIDSQUARE, MY_CITY, MY_RIG, MY_ANTENNA), чтобы журнал можно было без потерь загрузить в Wavelog, LoTW или другую программу."/>
+
+                                <TextBlock Style="{StaticResource Cap}" Text="HAMQTH: ИМЯ, QTH И ЛОКАТОР ПО ПОЗЫВНОМУ (НЕОБЯЗАТЕЛЬНО)"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <StackPanel Margin="0,0,12,0">
+                                        <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,2" Text="Логин"/>
+                                        <TextBox x:Name="TxtHqUser" Style="{StaticResource Field}" Width="200"/>
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,12,0">
+                                        <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,2" Text="Пароль"/>
+                                        <PasswordBox x:Name="PwdHq" Height="38" Width="200" Margin="0,0,0,10"/>
+                                    </StackPanel>
+                                    <Button x:Name="BtnHqTest" Content="Проверить" Padding="12,6" Margin="0,18,0,10" VerticalAlignment="Bottom" Click="BtnHqTest_Click"/>
+                                </StackPanel>
+                                <TextBlock x:Name="LblHq" Style="{StaticResource Hint}" Margin="0,0,0,2"/>
+                                <TextBlock Style="{StaticResource Hint}"
+                                           Text="HamQTH (hamqth.com) — бесплатная база позывных: регистрация бесплатна. Когда вы вводите позывной и жмёте Enter, пустые поля «Имя», «QTH» и «Локатор» заполняются из неё. Пароль хранится зашифрованным средствами Windows."/>
+
+                                <TextBlock Style="{StaticResource Cap}" Text="ФАЙЛ БАЗЫ ЖУРНАЛА"/>
+                                <DockPanel Margin="0,0,0,6">
+                                    <Button x:Name="BtnLogBrowse" DockPanel.Dock="Right" Content="Обзор…" Padding="12,6" Margin="8,0,0,0" Click="BtnLogBrowse_Click"/>
+                                    <TextBox x:Name="TxtLogPath" Height="38"/>
+                                </DockPanel>
+                                <TextBlock Style="{StaticResource Hint}"
+                                           Text="Если поле пустое, журнал хранится в папке данных программы (файл mylog.db, база SQLite). Раз в сутки программа делает копию в подпапку backup; восстановить журнал можно кнопкой «Копии…» на вкладке журнала. Журнал прежней версии (mylog.adi) переносится в базу автоматически при первом запуске. Не указывайте файл в OneDrive/Dropbox: синхронизация может повредить открытую базу. При смене файла старый журнал не переносится: загрузите его через «Импорт ADIF»."/>
+
+                                <TextBlock Style="{StaticResource Cap}" Text="БАЗА ПРЕФИКСОВ (СТРАНЫ, ЗОНЫ CQ И ITU)"/>
+                                <TextBlock x:Name="LblCty" Style="{StaticResource Hint}" Margin="0,0,0,6"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <Button x:Name="BtnCtyUpdate" Content="Скачать / обновить" Padding="12,6" Click="BtnCtyUpdate_Click"/>
+                                    <Button x:Name="BtnCtyFile" Content="Выбрать файл cty.dat…" Padding="12,6" Margin="10,0,0,0" Click="BtnCtyFile_Click"/>
+                                </StackPanel>
+                                <TextBlock Style="{StaticResource Cap}" Text="СВОЙ АДРЕС ФАЙЛА CTY.DAT (НЕОБЯЗАТЕЛЬНО)"/>
+                                <TextBox x:Name="TxtCtyUrl" Style="{StaticResource Field}" Margin="0,0,0,6"/>
+                                <TextBlock Style="{StaticResource Hint}"
+                                           Text="Файл country-files.com (AD1C) определяет страну, зоны и континент по позывному. Он скачивается при первом запуске и обновляется раз в полтора месяца. Без интернета скачайте cty.dat на другом компьютере и выберите его кнопкой выше (подойдёт и zip). Единицы WAE (Сицилия, Балеары, Шетланды и т. п.) считаются как их страны DXCC."/>
+                            </StackPanel>
+
+                            <!-- Перенос локального журнала в Wavelog: виден, только если выбран режим «С Wavelog», введены адрес и ключ и в локальном журнале есть связи -->
+                            <StackPanel x:Name="PnlUpload" Visibility="Collapsed" Margin="0,6,0,0">
+                                <TextBlock Style="{StaticResource Cap}" Text="ПЕРЕНОС ЖУРНАЛА В WAVELOG"/>
+                                <TextBlock x:Name="LblUpload" Style="{StaticResource Hint}"/>
+                                <CheckBox x:Name="ChkUploadAll" Content="Отправить заново и уже загруженные связи" Margin="0,0,0,8"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                    <Button x:Name="BtnUpload" Content="Загрузить журнал в Wavelog" Padding="12,6" Click="BtnUpload_Click"/>
+                                </StackPanel>
+                                <TextBlock x:Name="LblUploadState" Style="{StaticResource Hint}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- Wavelog -->
+                <TabItem x:Name="TabWavelog" Header="Wavelog">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,0,8,0">
+                            <TextBlock Style="{StaticResource Cap}" Text="АДРЕС WAVELOG (НАПРИМЕР HTTPS://LOG.EXAMPLE.COM)"/>
+                            <TextBox x:Name="TxtUrl" Style="{StaticResource Field}"/>
+
+                            <TextBlock Style="{StaticResource Cap}" Text="API-КЛЮЧ (ЧТЕНИЕ И ЗАПИСЬ)"/>
+                            <TextBox x:Name="TxtKey" Style="{StaticResource Field}"/>
+
+                            <DockPanel Margin="0,0,0,14">
+                                <Button x:Name="BtnTest" DockPanel.Dock="Right" Content="Проверить и загрузить станции" Padding="12,6" Click="BtnTest_Click"/>
+                                <TextBlock x:Name="LblTest" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" Foreground="{DynamicResource Muted}"/>
+                            </DockPanel>
+
+                            <TextBlock Style="{StaticResource Cap}" Text="СТАНЦИЯ (ПРОФИЛЬ) ПО УМОЛЧАНИЮ"/>
+                            <ComboBox x:Name="CmbStation" DisplayMemberPath="Display" SelectedValuePath="Id" Height="38" Margin="0,0,0,14"/>
+
+                            <TextBlock Style="{StaticResource Cap}" Text="ТОКЕН API V2 (ДЛЯ ИЗМЕНЕНИЯ И УДАЛЕНИЯ СВЯЗЕЙ, WAVELOG 3.1+)"/>
+                            <TextBox x:Name="TxtV2" Style="{StaticResource Field}" Margin="0,0,0,6"/>
+                            <DockPanel Margin="0,0,0,6">
+                                <Button x:Name="BtnTestV2" DockPanel.Dock="Right" Content="Проверить токен" Padding="12,6" Click="BtnTestV2_Click"/>
+                                <TextBlock x:Name="LblTestV2" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" Foreground="{DynamicResource Muted}"/>
+                            </DockPanel>
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="Токен начинается с wl2_. Создаётся в Wavelog: меню пользователя → API → «API v2 token». Нужны права qso:read, qso:write, qso:delete. Ключ и токен хранятся на этом компьютере в зашифрованном виде (Windows DPAPI, только для вашей учётной записи)."/>
+
+                            <StackPanel Orientation="Horizontal">
+                                <StackPanel Margin="0,0,16,0">
+                                    <TextBlock Style="{StaticResource Cap}" Text="ТАЙМАУТ ЗАПРОСОВ, С"/>
+                                    <TextBox x:Name="TxtTimeout" Style="{StaticResource Field}" Width="120"/>
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource Cap}" Text="ОБНОВЛЯТЬ ЖУРНАЛ, МИН (0 — ВЫКЛ.)"/>
+                                    <TextBox x:Name="TxtRefresh" Style="{StaticResource Field}" Width="190"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- Вид -->
+                <TabItem Header="Вид">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,0,8,0">
+                            <TextBlock Style="{StaticResource Cap}" Text="ТЕМА"/>
+                            <ComboBox x:Name="CmbTheme" Width="220" Height="38" HorizontalAlignment="Left" Margin="0,0,0,14"/>
+
+                            <TextBlock Style="{StaticResource Cap}" Text="МАСШТАБ ИНТЕРФЕЙСА"/>
+                            <ComboBox x:Name="CmbScale" Width="220" Height="38" HorizontalAlignment="Left" Margin="0,0,0,14"/>
+
+                            <TextBlock Style="{StaticResource Cap}" Text="РАЗМЕР ШРИФТА"/>
+                            <ComboBox x:Name="CmbFont" Width="220" Height="38" HorizontalAlignment="Left" Margin="0,0,0,14"/>
+
+                            <TextBlock Style="{StaticResource Cap}" Text="LANGUAGE / ЯЗЫК"/>
+                            <ComboBox x:Name="CmbLang" Width="220" Height="38" HorizontalAlignment="Left" Margin="0,0,0,14"/>
+
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="Масштаб увеличивает или уменьшает весь интерфейс целиком, размер шрифта меняет текст в полях, кнопках и таблицах. Тему также можно переключать кнопкой в шапке главного окна."/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- Режимы -->
+                <TabItem Header="Режимы">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,0,8,0">
+                            <TextBlock Style="{StaticResource Cap}" Text="РЕЖИМЫ И RST ПО УМОЛЧАНИЮ"/>
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="По одному режиму в строке: ИМЯ  RST_отправленный  RST_принятый. Например: CW 599 599"/>
+                            <TextBox x:Name="TxtModes" Style="{StaticResource Field}" Height="170" AcceptsReturn="True"
+                                     TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"
+                                     FontFamily="Consolas"/>
+
+                            <TextBlock Style="{StaticResource Cap}" Text="ЧАСТОТЫ (ПРЕСЕТЫ ДЛЯ БЫСТРОГО ВЫБОРА)"/>
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="По одной частоте в строке: МГц  РЕЖИМ  название. Режим можно заменить на «-». Например: 145.550 FM 2 м, разговорный"/>
+                            <TextBox x:Name="TxtPresets" Style="{StaticResource Field}" Height="170" AcceptsReturn="True"
+                                     TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"
+                                     FontFamily="Consolas"/>
+                            <Button x:Name="BtnResetLists" Content="Вернуть списки по умолчанию" HorizontalAlignment="Left"
+                                    Padding="12,6" Click="BtnResetLists_Click"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- Клавиши -->
+                <TabItem Header="Клавиши">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,0,8,0">
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="Щёлкните в поле и нажмите нужное сочетание. Backspace — очистить поле (действие будет без горячей клавиши)."/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="280"/>
+                                    <ColumnDefinition Width="200"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0" Text="Записать связь" VerticalAlignment="Center" Margin="0,0,0,10"/>
+                                <TextBox Grid.Row="0" Grid.Column="1" x:Name="HkLog" Tag="log" Style="{StaticResource Field}" IsReadOnly="True"/>
+                                <TextBlock Grid.Row="1" Text="Очистить форму" VerticalAlignment="Center" Margin="0,0,0,10"/>
+                                <TextBox Grid.Row="1" Grid.Column="1" x:Name="HkClear" Tag="clear" Style="{StaticResource Field}" IsReadOnly="True"/>
+                                <TextBlock Grid.Row="2" Text="Перейти в поле позывного" VerticalAlignment="Center" Margin="0,0,0,10"/>
+                                <TextBox Grid.Row="2" Grid.Column="1" x:Name="HkFocus" Tag="focus" Style="{StaticResource Field}" IsReadOnly="True"/>
+                                <TextBlock Grid.Row="3" Text="Обновить журнал из Wavelog" VerticalAlignment="Center" Margin="0,0,0,10"/>
+                                <TextBox Grid.Row="3" Grid.Column="1" x:Name="HkSync" Tag="sync" Style="{StaticResource Field}" IsReadOnly="True"/>
+                                <TextBlock Grid.Row="4" Text="Экспорт журнала" VerticalAlignment="Center" Margin="0,0,0,10"/>
+                                <TextBox Grid.Row="4" Grid.Column="1" x:Name="HkExport" Tag="export" Style="{StaticResource Field}" IsReadOnly="True"/>
+                                <TextBlock Grid.Row="5" Text="Открыть настройки" VerticalAlignment="Center" Margin="0,0,0,10"/>
+                                <TextBox Grid.Row="5" Grid.Column="1" x:Name="HkSettings" Tag="settings" Style="{StaticResource Field}" IsReadOnly="True"/>
+                                <TextBlock Grid.Row="6" Text="Сменить тему" VerticalAlignment="Center" Margin="0,0,0,10"/>
+                                <TextBox Grid.Row="6" Grid.Column="1" x:Name="HkTheme" Tag="theme" Style="{StaticResource Field}" IsReadOnly="True"/>
+                                <TextBlock Grid.Row="7" Text="Компактное окно поверх всех окон" VerticalAlignment="Center" Margin="0,0,0,10"/>
+                                <TextBox Grid.Row="7" Grid.Column="1" x:Name="HkCompact" Tag="compact" Style="{StaticResource Field}" IsReadOnly="True"/>
+                            </Grid>
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="В таблице журнала клавиша Del удаляет выбранную связь (после подтверждения). Клавиши шаблонов настраиваются на вкладке «Шаблоны»."/>
+                            <Button x:Name="BtnResetHk" Content="Сбросить горячие клавиши" HorizontalAlignment="Left"
+                                    Padding="12,6" Click="BtnResetHk_Click"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- Шаблоны -->
+                <TabItem Header="Шаблоны">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,0,8,0">
+                            <TextBlock Style="{StaticResource Cap}" Text="ШАБЛОНЫ НА F-КЛАВИШАХ"/>
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="По одному шаблону в строке: КЛАВИША | RST отправленный | RST принятый | комментарий. Вместо RST можно поставить «-», тогда поле не меняется. Например: F1 | 59 | 59 | TNX QSO, 73!  Клавиша не должна совпадать с горячими клавишами со вкладки «Клавиши»."/>
+                            <TextBox x:Name="TxtTemplates" Style="{StaticResource Field}" Height="170" AcceptsReturn="True"
+                                     TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"
+                                     FontFamily="Consolas"/>
+
+                            <TextBlock Style="{StaticResource Cap}" Text="ЗВУКОВЫЕ СИГНАЛЫ"/>
+                            <CheckBox x:Name="ChkSoundDxcc" Content="Сигнал при новом DXCC" Margin="0,4,0,10"/>
+                            <CheckBox x:Name="ChkSoundDupe" Content="Сигнал при дубле" Margin="0,0,0,10"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- Контест -->
+                <TabItem Header="Контест">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,0,8,0">
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="Режим контеста включается галочкой в главном окне. Номера, принятый обмен и название контеста записываются в связь (поля CONTEST_ID, STX, SRX). Счёт считается по журналу, поэтому правка или удаление связи сразу меняет его. Отчёт Cabrillo делается кнопкой «Cabrillo…» на вкладке журнала."/>
+
+                            <TextBlock Style="{StaticResource Cap}" Text="НАЗВАНИЕ КОНТЕСТА (CONTEST_ID ПО СПИСКУ ADIF, НАПРИМЕР CQ-WW-CW)"/>
+                            <TextBox x:Name="TxtContestId" Style="{StaticResource Field}" CharacterCasing="Upper"/>
+
+                            <TextBlock Style="{StaticResource Cap}" Text="ТИП ОБМЕНА"/>
+                            <ComboBox x:Name="CmbExchange" DisplayMemberPath="Key" SelectedValuePath="Value" Width="340" Height="38"
+                                      HorizontalAlignment="Left" Margin="0,0,0,14"/>
+
+                            <TextBlock Style="{StaticResource Cap}" Text="МНОЖИТЕЛИ"/>
+                            <ComboBox x:Name="CmbMult" DisplayMemberPath="Key" SelectedValuePath="Value" Width="340" Height="38"
+                                      HorizontalAlignment="Left" Margin="0,0,0,14"/>
+
+                            <StackPanel Orientation="Horizontal">
+                                <StackPanel Margin="0,0,16,0">
+                                    <TextBlock Style="{StaticResource Cap}" Text="ОЧКОВ ЗА СВЯЗЬ"/>
+                                    <TextBox x:Name="TxtContestPoints" Style="{StaticResource Field}" Width="140"/>
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource Cap}" Text="НАЧАЛЬНЫЙ НОМЕР"/>
+                                    <TextBox x:Name="TxtContestSerial" Style="{StaticResource Field}" Width="140"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <CheckBox x:Name="ChkContestDupeMode" Content="Дубль считать по диапазону И режиму (иначе только по диапазону)" Margin="0,0,0,14"/>
+
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="Зона CQ как множитель берётся из данных Wavelog о стране DXCC. Для стран с несколькими зонами (Россия, США, Канада и др.) она показывает основную зону страны, а не точную."/>
+
+                            <Button x:Name="BtnContestReset" Content="Начать новый контест (сбросить счёт и номера)" HorizontalAlignment="Left"
+                                    Padding="12,6" Click="BtnContestReset_Click"/>
+                            <TextBlock x:Name="LblContestReset" Style="{StaticResource Hint}" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- Система -->
+                <TabItem Header="Система">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,0,8,0">
+                            <TextBlock Style="{StaticResource Cap}" Text="ТРАНСИВЕР (HAMLIB RIGCTLD)"/>
+                            <CheckBox x:Name="ChkRig" Content="Подключаться к трансиверу через rigctld" Margin="0,4,0,12"/>
+
+                            <StackPanel Orientation="Horizontal">
+                                <StackPanel Margin="0,0,12,0">
+                                    <TextBlock Style="{StaticResource Cap}" Text="ХОСТ"/>
+                                    <TextBox x:Name="TxtHost" Style="{StaticResource Field}" Width="190"/>
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource Cap}" Text="ПОРТ"/>
+                                    <TextBox x:Name="TxtPort" Style="{StaticResource Field}" Width="100"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <CheckBox x:Name="ChkPush" Content="Передавать частоту и режим в Wavelog (Radio API)" Margin="0,0,0,12"/>
+
+                            <TextBlock Style="{StaticResource Cap}" Text="ИМЯ ТРАНСИВЕРА В WAVELOG"/>
+                            <TextBox x:Name="TxtRadio" Style="{StaticResource Field}" Margin="0,0,0,22"/>
+
+                            <TextBlock Style="{StaticResource Cap}" Text="СИСТЕМА"/>
+                            <CheckBox x:Name="ChkAuto" Content="Запускать вместе с Windows" Margin="0,4,0,12"/>
+                            <CheckBox x:Name="ChkRemember" Content="Запоминать размер и положение окна" Margin="0,0,0,6"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- Сервис -->
+                <TabItem Header="Сервис">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,0,8,0">
+                            <CheckBox x:Name="ChkCityLookup" Content="Определять город по локатору (база GeoNames)" Margin="0,4,0,6"/>
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="База городов (около 3 МБ) скачивается один раз при первом запуске и хранится на компьютере. Источник: GeoNames (geonames.org), лицензия CC BY 4.0. Города от 5000 жителей, названия на языке оригинала или английском."/>
+
+                            <TextBlock Style="{StaticResource Cap}" Text="АДРЕС ДЛЯ ПРОВЕРКИ ОБНОВЛЕНИЙ"/>
+                            <TextBox x:Name="TxtUpdateUrl" Style="{StaticResource Field}" Margin="0,0,0,6"/>
+                            <DockPanel Margin="0,0,0,6">
+                                <Button x:Name="BtnCheckUpdate" DockPanel.Dock="Right" Content="Проверить сейчас" Padding="12,6" Click="BtnCheckUpdate_Click"/>
+                                <TextBlock x:Name="LblUpdate" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" Foreground="{DynamicResource Muted}"/>
+                            </DockPanel>
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="Подойдёт адрес JSON-файла вида {&quot;version&quot;:&quot;1.1.4&quot;,&quot;url&quot;:&quot;https://…&quot;,&quot;notes&quot;:&quot;что нового&quot;} или адрес GitHub Releases API (https://api.github.com/repos/ВЛАДЕЛЕЦ/РЕПОЗИТОРИЙ/releases/latest). Если поле пустое, проверка выключена."/>
+
+                            <TextBlock Style="{StaticResource Cap}" Text="ЖУРНАЛ ОШИБОК И ДАННЫЕ"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <Button x:Name="BtnOpenLogs" Content="Открыть папку журнала ошибок" Padding="12,6" Click="BtnOpenLogs_Click"/>
+                                <Button x:Name="BtnOpenData" Content="Открыть папку данных" Padding="12,6" Margin="10,0,0,0" Click="BtnOpenData_Click"/>
+                            </StackPanel>
+                            <TextBlock x:Name="LblVersion" Style="{StaticResource Hint}"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+            </TabControl>
+        </Border>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+            <Button Content="Сохранить" IsDefault="True" Style="{StaticResource PrimaryButton}" Padding="26,9" Click="BtnOk_Click"/>
+            <Button Content="Отмена" IsCancel="True" Padding="22,9" Margin="10,0,0,0"/>
+        </StackPanel>
+    </Grid>
+</Window>

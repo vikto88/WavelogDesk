@@ -1,0 +1,447 @@
+<Window x:Class="WavelogDesk.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="WavelogDesk — журнал связей" Height="820" Width="1200" MinWidth="940" MinHeight="640"
+        WindowStartupLocation="CenterScreen" Background="{DynamicResource Bg}"
+        Foreground="{DynamicResource Ink}" Icon="app.ico" FontFamily="Segoe UI">
+    <Window.Resources>
+        <DataTemplate x:Key="StatRowTemplate">
+            <Grid Margin="0,3">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="120"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto" MinWidth="64"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Label}"
+                           VerticalAlignment="Center" Foreground="{DynamicResource Ink}"/>
+                <ProgressBar Grid.Column="1" Value="{Binding Count, Mode=OneWay}" Maximum="{Binding Max, Mode=OneWay}"
+                             Margin="8,0" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="2" Text="{Binding CountText}" FontWeight="SemiBold"
+                           HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Ink}"/>
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="BarTemplate">
+            <Grid ToolTip="{Binding Tip}" Background="Transparent">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="115"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Border Grid.Row="0" Height="{Binding BarHeight}" VerticalAlignment="Bottom" Margin="1.5,0"
+                        CornerRadius="3,3,0,0" Background="{DynamicResource Accent}"/>
+                <TextBlock Grid.Row="1" Text="{Binding Label}" FontSize="9" HorizontalAlignment="Center"
+                           Foreground="{DynamicResource Muted}" Margin="0,3,0,0"/>
+                <TextBlock Grid.Row="2" Text="{Binding Count}" FontSize="9" FontWeight="SemiBold"
+                           HorizontalAlignment="Center" Foreground="{DynamicResource Ink}"/>
+            </Grid>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid x:Name="RootGrid">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Шапка -->
+        <Border x:Name="HeaderBorder" Grid.Row="0" Background="{DynamicResource Navy}" Padding="20,12">
+            <DockPanel>
+                <Button x:Name="BtnSettings" DockPanel.Dock="Right" Content="⚙  Настройки"
+                        Style="{StaticResource GhostButton}" VerticalAlignment="Center" Click="BtnSettings_Click"/>
+                <Button x:Name="BtnTheme" DockPanel.Dock="Right" Content="🌙" Margin="0,0,8,0"
+                        Style="{StaticResource GhostButton}" VerticalAlignment="Center"
+                        ToolTip="Сменить тему (светлая / тёмная)" Click="BtnTheme_Click"/>
+
+                <StackPanel DockPanel.Dock="Left" Margin="0,0,30,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="LblClock" FontSize="30" FontWeight="Bold" FontFamily="Consolas" Foreground="White"/>
+                        <TextBlock Text="UTC" FontSize="13" Foreground="#9FB0D0" VerticalAlignment="Bottom" Margin="8,0,0,6"/>
+                    </StackPanel>
+                    <TextBlock x:Name="LblDate" FontSize="12" Foreground="#9FB0D0"/>
+                </StackPanel>
+
+                <Border DockPanel.Dock="Left" BorderBrush="#35507F" BorderThickness="1,0,0,0" Padding="26,0,0,0" Margin="0,0,30,0">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="LblLocal" FontSize="30" FontWeight="Bold" FontFamily="Consolas" Foreground="#C7D2EA"/>
+                            <TextBlock Text="МЕСТНОЕ" FontSize="13" Foreground="#9FB0D0" VerticalAlignment="Bottom" Margin="8,0,0,6"/>
+                        </StackPanel>
+                        <TextBlock x:Name="LblLocalInfo" FontSize="12" Foreground="#9FB0D0"/>
+                    </StackPanel>
+                </Border>
+
+                <Border CornerRadius="14" Background="#22365F" Padding="14,6" Margin="0,0,10,0" VerticalAlignment="Center">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Text, ElementName=LblRig}" Value="">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <TextBlock x:Name="LblRig" FontSize="14" Foreground="White"/>
+                </Border>
+
+                <Border CornerRadius="14" Background="#B45F06" Padding="14,6" VerticalAlignment="Center" HorizontalAlignment="Left">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Text, ElementName=LblQueue}" Value="">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <TextBlock x:Name="LblQueue" FontSize="14" Foreground="White"/>
+                </Border>
+            </DockPanel>
+        </Border>
+
+        <!-- Содержимое -->
+        <Grid Grid.Row="1" Margin="16,14,16,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Карточка ввода -->
+            <Border Grid.Row="0" Style="{StaticResource Card}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="НОВАЯ СВЯЗЬ" Style="{StaticResource Cap}" Margin="0,0,0,10"/>
+
+                    <WrapPanel x:Name="FieldsPanel">
+                        <WrapPanel.Resources>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Margin" Value="0,0,12,10"/>
+                            </Style>
+                        </WrapPanel.Resources>
+
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Cap}" Text="ПОЗЫВНОЙ"/>
+                            <TextBox x:Name="TxtCall" Width="190" Height="44" FontSize="22" FontWeight="Bold" CharacterCasing="Upper"/>
+                        </StackPanel>
+                        <StackPanel x:Name="SpStx" Visibility="Collapsed">
+                            <TextBlock Style="{StaticResource Cap}" Text="МОЙ №"/>
+                            <TextBox x:Name="TxtStx" Width="90" Height="44" FontWeight="SemiBold"/>
+                        </StackPanel>
+                        <StackPanel x:Name="SpSrx" Visibility="Collapsed">
+                            <TextBlock Style="{StaticResource Cap}" Text="ПРИНЯТЫЙ ОБМЕН"/>
+                            <TextBox x:Name="TxtSrx" Width="150" Height="44" FontWeight="SemiBold"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Cap}" Text="ЧАСТОТА, МГЦ"/>
+                            <TextBox x:Name="TxtFreq" Width="115" Height="44"/>
+                        </StackPanel>
+                        <StackPanel x:Name="SpPreset">
+                            <TextBlock Style="{StaticResource Cap}" Text="ПРЕСЕТ ЧАСТОТЫ"/>
+                            <ComboBox x:Name="CmbPreset" Width="200" Height="44" DisplayMemberPath="Display"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Cap}" Text="ДИАПАЗОН"/>
+                            <TextBox x:Name="TxtBand" Width="70" Height="44" IsReadOnly="True" Background="{DynamicResource InputOff}" FontWeight="SemiBold"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Cap}" Text="РЕЖИМ"/>
+                            <ComboBox x:Name="CmbMode" Width="100" Height="44"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Cap}" Text="RST ОТПР."/>
+                            <TextBox x:Name="TxtRstS" Text="59" Width="65" Height="44"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Cap}" Text="RST ПРИН."/>
+                            <TextBox x:Name="TxtRstR" Text="59" Width="65" Height="44"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Cap}" Text="ИМЯ"/>
+                            <TextBox x:Name="TxtName" Width="150" Height="44"/>
+                        </StackPanel>
+                        <StackPanel x:Name="SpQth">
+                            <TextBlock Style="{StaticResource Cap}" Text="QTH"/>
+                            <TextBox x:Name="TxtQth" Width="150" Height="44"/>
+                        </StackPanel>
+                        <StackPanel x:Name="SpGrid">
+                            <TextBlock Style="{StaticResource Cap}" Text="ЛОКАТОР"/>
+                            <TextBox x:Name="TxtGrid" Width="90" Height="44" CharacterCasing="Upper"/>
+                        </StackPanel>
+                        <StackPanel x:Name="SpPower">
+                            <TextBlock Style="{StaticResource Cap}" Text="МОЩНОСТЬ, ВТ"/>
+                            <TextBox x:Name="TxtPower" Width="80" Height="44"/>
+                        </StackPanel>
+                        <StackPanel x:Name="SpComment">
+                            <TextBlock Style="{StaticResource Cap}" Text="КОММЕНТАРИЙ"/>
+                            <TextBox x:Name="TxtComment" Width="300" Height="44"/>
+                        </StackPanel>
+                        <StackPanel x:Name="SpStation">
+                            <TextBlock Style="{StaticResource Cap}" Text="СТАНЦИЯ (ПРОФИЛЬ WAVELOG)"/>
+                            <ComboBox x:Name="CmbStation" Width="270" Height="44" DisplayMemberPath="Display" SelectedValuePath="Id"/>
+                        </StackPanel>
+                        <StackPanel x:Name="SpManual">
+                            <CheckBox x:Name="ChkManual" Content="ВРЕМЯ ВРУЧНУЮ (UTC)" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                            <StackPanel Orientation="Horizontal" Margin="0">
+                                <TextBox x:Name="TxtDate" Width="110" Height="44" IsEnabled="False"/>
+                                <TextBox x:Name="TxtTime" Width="90" Height="44" Margin="8,0,0,0" IsEnabled="False"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel x:Name="SpFollow" VerticalAlignment="Bottom">
+                            <CheckBox x:Name="ChkFollow" Content="Следовать за трансивером" IsChecked="True" Margin="0,0,0,14"/>
+                        </StackPanel>
+                    </WrapPanel>
+
+                    <!-- Подсказки: дубли, азимут, новое DXCC/локатор, множители -->
+                    <Border x:Name="LookupStrip" CornerRadius="8" Padding="10,5" MinHeight="40" Background="Transparent">
+                        <WrapPanel x:Name="LookupPanel" VerticalAlignment="Center"/>
+                    </Border>
+
+                    <WrapPanel x:Name="ActionBar" Margin="0,12,0,0">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                            <Button x:Name="BtnLog" Content="Записать    Ctrl+Enter" Style="{StaticResource PrimaryButton}"
+                                    FontSize="15" Padding="24,10" Click="BtnLog_Click"/>
+                            <Button x:Name="BtnClear" Content="Очистить    Esc" Margin="10,0,0,0" Padding="18,10" Click="BtnClear_Click"/>
+                            <Button x:Name="BtnFlush" Content="Отправить очередь" Margin="10,0,0,0" Padding="18,10" Click="BtnFlush_Click"/>
+                            <CheckBox x:Name="ChkCompact" Content="Компактный режим" Margin="18,0,0,0" VerticalAlignment="Center"
+                                      ToolTip="Маленькое окно поверх всех окон (Ctrl+M)"/>
+                            <CheckBox x:Name="ChkContest" Content="Режим контеста" Margin="18,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <TextBlock x:Name="LblCompactClock" VerticalAlignment="Center" FontFamily="Consolas" FontWeight="Bold"
+                                   Foreground="{DynamicResource Ink}" Visibility="Collapsed" Margin="16,0,0,4"/>
+                        <TextBlock x:Name="LblContest" VerticalAlignment="Center" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Accent}" Margin="16,0,0,4"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Карточка со списками -->
+            <Border x:Name="ListsCard" Grid.Row="1" Style="{StaticResource Card}" Padding="14,6,14,14">
+                <TabControl x:Name="MainTabs">
+                    <TabItem Header="Эта сессия">
+                        <DataGrid x:Name="GridQso" AutoGenerateColumns="False" IsReadOnly="True"
+                                  CanUserAddRows="False" SelectionMode="Single">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="UTC" Binding="{Binding Time}" Width="140"/>
+                                <DataGridTextColumn Header="Позывной" Binding="{Binding Call}" Width="130"/>
+                                <DataGridTextColumn Header="МГц" Binding="{Binding Freq}" Width="95"/>
+                                <DataGridTextColumn Header="Режим" Binding="{Binding Mode}" Width="75"/>
+                                <DataGridTextColumn Header="RST" Binding="{Binding Rst}" Width="90"/>
+                                <DataGridTextColumn Header="Имя" Binding="{Binding Name}" Width="150"/>
+                                <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </TabItem>
+
+                    <TabItem x:Name="TabLog" Header="Журнал Wavelog">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <DockPanel Grid.Row="0" Margin="0,0,0,8">
+                                <Button x:Name="BtnFullSync" DockPanel.Dock="Right" Content="Загрузить заново" Padding="12,6" Margin="8,0,0,0"
+                                        ToolTip="Стереть локальную копию и загрузить весь журнал заново" Click="BtnFullSync_Click"/>
+                                <Button x:Name="BtnImport" DockPanel.Dock="Right" Content="Импорт ADIF…" Padding="12,6" Margin="8,0,0,0" Visibility="Collapsed"
+                                        ToolTip="Добавить в журнал связи из ADIF-файла другой программы (повторы пропускаются)" Click="BtnImport_Click"/>
+                                <Button x:Name="BtnCabrillo" DockPanel.Dock="Right" Content="Cabrillo…" Padding="12,6" Margin="8,0,0,0"
+                                        ToolTip="Отчёт для контеста в формате Cabrillo (по связям текущего контеста)" Click="BtnCabrillo_Click"/>
+                                <Button x:Name="BtnBackups" DockPanel.Dock="Right" Content="Копии…" Padding="12,6" Margin="8,0,0,0" Visibility="Collapsed"
+                                        ToolTip="Резервные копии журнала: список и восстановление" Click="BtnBackups_Click"/>
+                                <Button x:Name="BtnSync" DockPanel.Dock="Right" Content="Обновить" Padding="12,6" Margin="8,0,0,0"
+                                        ToolTip="Подгрузить только новые записи" Click="BtnSync_Click"/>
+                                <Button x:Name="BtnExport" DockPanel.Dock="Right" Content="Экспорт…" Padding="12,6" Margin="8,0,0,0"
+                                        ToolTip="Сохранить показанные записи в ADIF или CSV" Click="BtnExport_Click"/>
+                                <Button x:Name="BtnDelete" DockPanel.Dock="Right" Content="Удалить" Padding="12,6" Margin="8,0,0,0"
+                                        ToolTip="Удалить выбранную связь в Wavelog (нужен токен API v2)" Click="BtnDelete_Click"/>
+                                <Button x:Name="BtnEdit" DockPanel.Dock="Right" Content="Изменить…" Padding="12,6" Margin="8,0,0,0"
+                                        ToolTip="Изменить выбранную связь в Wavelog (нужен токен API v2)" Click="BtnEdit_Click"/>
+                                <TextBox x:Name="TxtSearch" DockPanel.Dock="Left" Width="240" Height="34"/>
+                                <TextBlock x:Name="LblLogInfo" VerticalAlignment="Center" Margin="14,0,0,0" Foreground="{DynamicResource Muted}"/>
+                            </DockPanel>
+                            <DataGrid x:Name="GridLog" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True"
+                                      CanUserAddRows="False" SelectionMode="Single" MouseDoubleClick="GridLog_DoubleClick">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="UTC" Binding="{Binding Utc}" Width="140"/>
+                                    <DataGridTextColumn Header="Позывной" Binding="{Binding Call}" Width="120"/>
+                                    <DataGridTextColumn Header="Диап." Binding="{Binding Band}" Width="65"/>
+                                    <DataGridTextColumn Header="МГц" Binding="{Binding Freq}" Width="95"/>
+                                    <DataGridTextColumn Header="Режим" Binding="{Binding Mode}" Width="85"/>
+                                    <DataGridTextColumn Header="RST" Binding="{Binding Rst}" Width="85"/>
+                                    <DataGridTextColumn Header="Имя" Binding="{Binding Name}" Width="120"/>
+                                    <DataGridTextColumn Header="QTH" Binding="{Binding Qth}" Width="120"/>
+                                    <DataGridTextColumn Header="Локатор" Binding="{Binding Grid}" Width="80"/>
+                                    <DataGridTextColumn Header="Страна" Binding="{Binding Country}" Width="160"/>
+                                    <DataGridTextColumn Header="Подтв." Binding="{Binding Conf}" Width="70"/>
+                                    <DataGridTextColumn Header="Отпр." Binding="{Binding Sent}" Width="70"/>
+                                    <DataGridTextColumn Header="Комментарий" Binding="{Binding Comment}" Width="*"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </TabItem>
+
+                    <TabItem x:Name="TabDxcc" Header="DXCC">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <DockPanel Grid.Row="0" Margin="0,0,0,8">
+                                <CheckBox x:Name="ChkDxccUnconf" DockPanel.Dock="Right" Content="Только без подтверждений" ToolTip="Страны, по которым нет ни одной подтверждённой связи"
+                                          VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                <TextBox x:Name="TxtDxccSearch" DockPanel.Dock="Left" Width="240" Height="34"/>
+                                <TextBlock x:Name="LblDxccInfo" VerticalAlignment="Center" Margin="14,0,0,0"
+                                           Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"/>
+                            </DockPanel>
+                            <DataGrid x:Name="GridDxcc" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True"
+                                      CanUserAddRows="False" SelectionMode="Single"/>
+                        </Grid>
+                    </TabItem>
+
+                    <TabItem x:Name="TabMap" Header="Карта">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <DockPanel Grid.Row="0" Margin="0,0,0,8">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0">
+                                    <CheckBox x:Name="ChkMapCountries" Content="Страны" IsChecked="True" VerticalAlignment="Center"
+                                              Margin="0,0,14,0" ToolTip="Границы и названия стран"/>
+                                    <Button x:Name="BtnMapIn" Content="+" Width="38" Padding="0,5" FontWeight="Bold"
+                                            ToolTip="Приблизить (колесо мыши, двойной щелчок)" Click="BtnMapIn_Click"/>
+                                    <Button x:Name="BtnMapOut" Content="−" Width="38" Padding="0,5" Margin="6,0,0,0" FontWeight="Bold"
+                                            ToolTip="Отдалить" Click="BtnMapOut_Click"/>
+                                    <Button x:Name="BtnMapFit" Content="Вся карта" Padding="12,5" Margin="6,0,0,0" Click="BtnMapFit_Click"/>
+                                    <Button x:Name="BtnMapHome" Content="Моя станция" Padding="12,5" Margin="6,0,0,0"
+                                            ToolTip="Приблизить к вашей станции" Click="BtnMapHome_Click"/>
+                                </StackPanel>
+                                <WrapPanel VerticalAlignment="Center">
+                                    <Border Width="14" Height="14" Background="#16A34A" CornerRadius="3" VerticalAlignment="Center"/>
+                                    <TextBlock Text="подтверждено" Margin="6,0,16,0" VerticalAlignment="Center" Foreground="{DynamicResource Ink}"/>
+                                    <Border Width="14" Height="14" Background="#F59E0B" CornerRadius="3" VerticalAlignment="Center"/>
+                                    <TextBlock Text="работали" Margin="6,0,16,0" VerticalAlignment="Center" Foreground="{DynamicResource Ink}"/>
+                                    <Border Width="14" Height="14" Background="{DynamicResource Accent}" CornerRadius="7" VerticalAlignment="Center"/>
+                                    <TextBlock Text="ваша станция" Margin="6,0,16,0" VerticalAlignment="Center" Foreground="{DynamicResource Ink}"/>
+                                    <TextBlock x:Name="LblMapInfo" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
+                                </WrapPanel>
+                            </DockPanel>
+                            <Border x:Name="MapHost" Grid.Row="1" Background="{DynamicResource InputBg}"
+                                    BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
+                                <Grid>
+                                    <Canvas x:Name="MapCanvas" ClipToBounds="True"/>
+                                    <TextBlock x:Name="LblMapCursor" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="10,0,0,8"
+                                               FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Ink}" IsHitTestVisible="False"
+                                               TextWrapping="Wrap" MaxWidth="720"/>
+                                    <TextBlock x:Name="LblMapStatus" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,10,0"
+                                               FontSize="12" Foreground="{DynamicResource Muted}" IsHitTestVisible="False"/>
+                                    <TextBlock x:Name="LblMapHint" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,10,8" FontSize="11"
+                                               Foreground="{DynamicResource Muted}" IsHitTestVisible="False"
+                                               Text="колесо — масштаб · перетаскивание — сдвиг · двойной щелчок — приблизить"/>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </TabItem>
+
+                    <TabItem Header="Статистика">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="0,0,6,0">
+                                <TextBlock x:Name="LblStatsHint" Margin="0,0,0,10" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"
+                                           Text="Журнал ещё не загружен. Статистика считается по локальной копии журнала Wavelog."/>
+                                <WrapPanel>
+                                    <Border Style="{StaticResource StatCard}" Margin="0,0,10,10" MinWidth="130">
+                                        <StackPanel><TextBlock Style="{StaticResource Cap}" Text="ВСЕГО QSO"/><TextBlock x:Name="StTotal" FontSize="26" FontWeight="Bold" Text="0" Foreground="{DynamicResource Ink}"/></StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource StatCard}" Margin="0,0,10,10" MinWidth="130">
+                                        <StackPanel><TextBlock Style="{StaticResource Cap}" Text="СЕГОДНЯ (UTC)"/><TextBlock x:Name="StToday" FontSize="26" FontWeight="Bold" Text="0" Foreground="{DynamicResource Ink}"/></StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource StatCard}" Margin="0,0,10,10" MinWidth="130">
+                                        <StackPanel><TextBlock Style="{StaticResource Cap}" Text="В ЭТОМ МЕСЯЦЕ"/><TextBlock x:Name="StMonth" FontSize="26" FontWeight="Bold" Text="0" Foreground="{DynamicResource Ink}"/></StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource StatCard}" Margin="0,0,10,10" MinWidth="130">
+                                        <StackPanel><TextBlock Style="{StaticResource Cap}" Text="В ЭТОМ ГОДУ"/><TextBlock x:Name="StYear" FontSize="26" FontWeight="Bold" Text="0" Foreground="{DynamicResource Ink}"/></StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource StatCard}" Margin="0,0,10,10" MinWidth="130">
+                                        <StackPanel><TextBlock Style="{StaticResource Cap}" Text="DXCC"/><TextBlock x:Name="StDxcc" FontSize="26" FontWeight="Bold" Text="0" Foreground="{DynamicResource Ink}"/></StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource StatCard}" Margin="0,0,10,10" MinWidth="130">
+                                        <StackPanel><TextBlock Style="{StaticResource Cap}" Text="ЛОКАТОРОВ (4 ЗН.)"/><TextBlock x:Name="StGrids" FontSize="26" FontWeight="Bold" Text="0" Foreground="{DynamicResource Ink}"/></StackPanel>
+                                    </Border>
+                                </WrapPanel>
+
+                                <WrapPanel>
+                                    <Border Style="{StaticResource StatCard}" Width="380" Margin="0,0,12,12">
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource Cap}" Text="ПРОГРЕСС ПО ДИПЛОМАМ" Margin="0,0,0,8"/>
+                                            <ItemsControl x:Name="ListProgress" ItemTemplate="{StaticResource StatRowTemplate}"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource StatCard}" Width="380" Margin="0,0,12,12">
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource Cap}" Text="ПО ДИАПАЗОНАМ" Margin="0,0,0,8"/>
+                                            <ItemsControl x:Name="ListBands" ItemTemplate="{StaticResource StatRowTemplate}"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource StatCard}" Width="380" Margin="0,0,12,12">
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource Cap}" Text="ПО РЕЖИМАМ" Margin="0,0,0,8"/>
+                                            <ItemsControl x:Name="ListModes" ItemTemplate="{StaticResource StatRowTemplate}"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource StatCard}" Width="380" Margin="0,0,12,12">
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource Cap}" Text="СТРАНЫ (ТОП-15)" Margin="0,0,0,8"/>
+                                            <ItemsControl x:Name="ListCountries" ItemTemplate="{StaticResource StatRowTemplate}"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource StatCard}" Width="380" Margin="0,0,12,12">
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource Cap}" Text="ПО ГОДАМ" Margin="0,0,0,8"/>
+                                            <ItemsControl x:Name="ListYears" ItemTemplate="{StaticResource StatRowTemplate}"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource StatCard}" Width="780" Margin="0,0,12,12">
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource Cap}" Text="АКТИВНОСТЬ ПО ЧАСАМ (UTC, ЗА ВСЁ ВРЕМЯ)" Margin="0,0,0,8"/>
+                                            <ItemsControl x:Name="ListHours" ItemTemplate="{StaticResource BarTemplate}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource StatCard}" Width="780" Margin="0,0,12,12">
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource Cap}" Text="АКТИВНОСТЬ ПО МЕСЯЦАМ (ПОСЛЕДНИЕ 24)" Margin="0,0,0,8"/>
+                                            <ItemsControl x:Name="ListMonths" ItemTemplate="{StaticResource BarTemplate}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Border>
+                                </WrapPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+                </TabControl>
+            </Border>
+        </Grid>
+
+        <!-- Нижняя строка -->
+        <Grid Grid.Row="2" Margin="22,8,22,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="LblStatus" FontSize="12" Foreground="{DynamicResource Muted}"
+                       TextTrimming="CharacterEllipsis"
+                       ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+            <TextBlock Grid.Column="1" FontSize="12" Foreground="{DynamicResource Muted}" Margin="16,0,0,0">
+                <Run x:Name="RunVersion" Text="WavelogDesk by "/><Hyperlink NavigateUri="https://www.qrz.ru/db/UK8APK"
+                        RequestNavigate="Hyperlink_RequestNavigate" Foreground="{DynamicResource Accent}"
+                        FontWeight="Bold" TextDecorations="{x:Null}"
+                        ToolTip="Страница UK8APK на QRZ.ru"><Run Text="UK8APK"/></Hyperlink><Run Text="  ·  73!"/>
+            </TextBlock>
+        </Grid>
+    </Grid>
+</Window>

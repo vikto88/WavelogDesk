@@ -1,0 +1,82 @@
+<Window x:Class="WavelogDesk.EditQsoWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Изменить связь" Width="640" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="{DynamicResource Bg}" Foreground="{DynamicResource Ink}"
+        Icon="app.ico" FontFamily="Segoe UI">
+    <Window.Resources>
+        <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="Height" Value="40"/>
+        </Style>
+    </Window.Resources>
+
+    <StackPanel Margin="16">
+        <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+            <StackPanel>
+                <TextBlock x:Name="LblHead" Style="{StaticResource Cap}" Margin="0,0,0,10"/>
+
+                <WrapPanel>
+                    <WrapPanel.Resources>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Margin" Value="0,0,12,10"/>
+                        </Style>
+                    </WrapPanel.Resources>
+
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Cap}" Text="ПОЗЫВНОЙ"/>
+                        <TextBox x:Name="TxtCall" Width="170" FontWeight="Bold" CharacterCasing="Upper"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Cap}" Text="ДАТА (UTC)"/>
+                        <TextBox x:Name="TxtDate" Width="120"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Cap}" Text="ВРЕМЯ (UTC)"/>
+                        <TextBox x:Name="TxtTime" Width="100"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Cap}" Text="ЧАСТОТА, МГЦ"/>
+                        <TextBox x:Name="TxtFreq" Width="120"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Cap}" Text="РЕЖИМ"/>
+                        <TextBox x:Name="TxtMode" Width="100" CharacterCasing="Upper"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Cap}" Text="RST ОТПР."/>
+                        <TextBox x:Name="TxtRstS" Width="75"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Cap}" Text="RST ПРИН."/>
+                        <TextBox x:Name="TxtRstR" Width="75"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Cap}" Text="ИМЯ"/>
+                        <TextBox x:Name="TxtName" Width="170"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Cap}" Text="QTH"/>
+                        <TextBox x:Name="TxtQth" Width="170"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Cap}" Text="ЛОКАТОР"/>
+                        <TextBox x:Name="TxtGrid" Width="100" CharacterCasing="Upper"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Cap}" Text="КОММЕНТАРИЙ"/>
+                        <TextBox x:Name="TxtComment" Width="560"/>
+                    </StackPanel>
+                </WrapPanel>
+
+                <TextBlock Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="12"
+                           Text="Меняются только изменённые поля. Диапазон подставится по частоте. Страна и DXCC в Wavelog через API не пересчитываются."/>
+            </StackPanel>
+        </Border>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Сохранить в Wavelog" IsDefault="True" Style="{StaticResource PrimaryButton}" Padding="22,9" Click="BtnOk_Click"/>
+            <Button Content="Отмена" IsCancel="True" Padding="22,9" Margin="10,0,0,0"/>
+        </StackPanel>
+    </StackPanel>
+</Window>
